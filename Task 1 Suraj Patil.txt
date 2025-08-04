@@ -1,0 +1,74 @@
+1. Install Nmap from official website.
+-- I have downloaded the Nmap from official website https://nmap.org/download.html as given by google search result & downloaded the Latest stable release self-installer: nmap-7.97-setup.exe setup from Microsoft Windows binaries with self installer.
+-- After downloading I had install the same version in my desktop.
+2. Find your local IP range (e.g., 192.168.1.0/24)
+-- To find the local ip range I have opened the command prompt & run the command "Ipconfig"
+-- Results:-
+   IPv4 Address. . . . . . . . . . . :  10.110.225.191
+   Subnet Mask . . . . . . . . . . . : 255.255.255.0
+   Default Gateway . . . . . . . . . :  10.110.225.12
+-- Then i have calculated the local ip range it will be 10.110.225.0/24
+-- Ip Range (10.110.225.1 – 10.110.225.254)
+3. Run: nmap -sS 10.110.225.0/24 to perform TCP SYN scan.
+Output: 
+Starting Nmap 7.97 ( https://nmap.org ) at 2025-08-04 11:59 +0530
+Nmap scan report for 10.110.225.12
+Host is up (0.0056s latency).
+Not shown: 999 closed tcp ports (reset)
+PORT   STATE SERVICE
+53/tcp open  domain
+MAC Address: 36:6D:15:BE:FD:E3 (Unknown)
+
+Nmap scan report for 10.110.225.191
+Host is up (0.000061s latency).
+Not shown: 994 closed tcp ports (reset)
+PORT     STATE SERVICE
+80/tcp   open  http
+135/tcp  open  msrpc
+139/tcp  open  netbios-ssn
+445/tcp  open  microsoft-ds
+1433/tcp open  ms-sql-s
+2008/tcp open  conf
+
+Nmap done: 256 IP addresses (2 hosts up) scanned in 42.61 seconds
+
+4. Note down IP addresses and open ports found
+-- Nmap Scan Results Summary
+1. 10.110.225.12
+Status: Up
+Open Port(s):
+53/tcp – domain (DNS)
+
+2. 10.110.225.191
+Status: Up
+Open Port(s):
+80/tcp – http (Web Server)
+135/tcp – msrpc (Microsoft RPC)
+139/tcp – netbios-ssn (NetBIOS Session Service)
+445/tcp – microsoft-ds (SMB over TCP)
+1433/tcp – ms-sql-s (Microsoft SQL Server)
+2008/tcp – conf (Unknown/Custom Service)
+
+Analyzing open ports :
+High risk open ports:
+135 msrpc :- Used by Microsoft Remote Procedure Call (RPC). Vulnerable to DCOM exploits and lateral movement
+139 netbios-ssn :- Used for file/printer sharing in legacy Windows systems. Vulnerable to information disclosure and SMB-based attacks.
+445 microsoft-ds:- Used for SMB over TCP. Often targeted in ransomware attacks (e.g., WannaCry).
+1433 ms-sql-s:- Microsoft SQL Server. If exposed without strong auth/firewall, attackers can attempt brute force or SQL injection.
+2008 conf :- Non-standard/custom port. Needs further investigation — could host a vulnerable application if misconfigured.
+Low Risk open ports:
+53 domain:- Usually DNS. Can be abused for DNS amplification (DoS), or used as a covert data exfiltration channel.
+80 http :- Unencrypted web traffic. Vulnerable to MITM, outdated web servers, or web app vulnerabilities.
+Recomendations:
+Close unused ports: Especially 135, 139, 445, and 1433 if not needed.
+Use firewalls: Block access to sensitive ports from the internet.
+Patch Updates: Ensure all services are up to date.
+Restrict access: Use VPN to limit who can reach services for SQL Server.
+Monitor traffic.
+
+Using wireshark for analyzing packets:
+tcp.port == 80 || udp.port == 80
+Displaying lots of SYN packets from my  system to various hosts.
+Some hosts respond with SYN-ACK, they have open ports.
+No closed ports.
+
